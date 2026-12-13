@@ -99,12 +99,13 @@
     display: none;
 }
 
+/* Vị trí absolute gốc (5 icon) — dùng khi chưa có agent-rail */
 .icon-danger-delete {
     color: red;
     position: absolute;
     font-size: 22px;
     top: 6px;
-    right: 230px;
+    right: 185px;
     cursor: pointer;
 }
 
@@ -114,7 +115,7 @@
     font-size: 20px;
     margin-top: -1px;
     top: 8px;
-    right: 185px;
+    right: 140px;
     cursor: pointer;
 }
 
@@ -124,7 +125,7 @@
     font-size: 25px;
     margin-top: -1px;
     top: 6px;
-    right: 140px;
+    right: 95px;
     cursor: pointer;
 }
 
@@ -134,7 +135,7 @@
     font-size: 25px;
     margin-top: -1px;
     top: 6px;
-    right: 95px;
+    right: 50px;
     cursor: pointer;
 }
 
@@ -144,18 +145,26 @@
     font-size: 25px;
     margin-top: -1px;
     top: 6px;
-    right: 50px;
+    right: 5px;
     cursor: pointer;
 }
 
 .icon-danger-activity {
     color: #2e7d32;
-    position: absolute;
-    font-size: 22px;
-    margin-top: -1px;
-    top: 7px;
-    right: 5px;
+    font-size: 20px;
+    line-height: 1;
     cursor: pointer;
+}
+
+/* UserListing: tái dùng rail 2 hàng của AgentListing — activity ở hàng 2, cột cuối */
+.div-list-userListing.user-listing-row .agent-rail-row2 > i.icon-danger-activity {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    margin: 0 !important;
+    float: none !important;
+    color: #2e7d32;
+    font-size: 20px;
 }
 
 /* Quản lý đại lý — grid: cột trái text, cột phải hai hàng icon (không absolute) */
