@@ -54,7 +54,7 @@
                 </div>
             </div>
         }
-        @if (user.IsAdmin || user.Parent == 0)
+        @if (user.IsAdmin || user.IsDaiLy)
         {
             <div onclick="window.location.href='/Administrator/UserListing';" class="div-menu">
                 <div class="border-bottom-row"></div>
@@ -88,8 +88,8 @@
                 <span>Kết Quả Xổ Số</span>
             </div>
         </div>
-        @* Đại lý: IsAdmin = false, Parent = 0 — không hiển thị danh bạ / xử lý miền / tổng kết *@
-        @if (user.IsAdmin || user.Parent != 0)
+        @* Đại lý (IsDaiLy): không danh bạ / xử lý miền / tổng kết. Admin + tài khoản thường thì có. *@
+        @if (user.IsAdmin || (!user.IsDaiLy && user.Parent != 0))
         {
             <div onclick="window.location.href='/Phonebook/ListPlayer';" class="div-menu">
                 <div class="border-bottom-row"></div>

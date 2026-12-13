@@ -15,9 +15,9 @@ namespace Lottery.WebMvc.Controllers
 {
     public class BaseController : Controller, IAsyncActionFilter
     {
-        /// <summary>Quản lý tài khoản con: admin hệ thống hoặc tài khoản cấp quản lý (Parent = 0).</summary>
+        /// <summary>Quản lý tài khoản con: admin hệ thống hoặc đại lý.</summary>
         protected static bool CanManageStaffAccounts(User? user) =>
-            user != null && (user.IsAdmin || user.Parent == 0);
+            user != null && (user.IsAdmin || user.IsDaiLy);
 
         private static bool IsRestrictedAdministratorPath(PathString path)
         {

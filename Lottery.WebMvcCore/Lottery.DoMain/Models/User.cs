@@ -19,6 +19,7 @@ namespace Lottery.DoMain.Models
         public bool IsLoginSuccess { get; set; }
         public int UserAgent { get; set; }
         public bool IsAdmin { get; set; }
+        public bool IsDaiLy { get; set; }
         public string Hotline { get; set; }
         public int Parent { get; set; }
         public bool? IsAllowCal { get; set; }
@@ -31,6 +32,8 @@ namespace Lottery.DoMain.Models
         public int Status { get; set; }
         public int Parent { get; set; }
         public string Note { get; set; }
+        public bool IsDaiLy { get; set; }
+        public bool IsAdmin { get; set; }
     }
 
     /// <summary>Log thao tác trên tài khoản đại lý (API Common/agent-logs).</summary>

@@ -171,26 +171,47 @@ namespace Lottery.WebMvc.Controllers
                     return Json(Server_Error("Phiên đăng nhập không hợp lệ."));
                 }
                 userManagementModel.ExpireDate = Constant.ConvertStringToDateTime(userManagementModel.StrExpireDate);
+                // Admin: tích Đại lý -> IsDaiLy; không tích -> tài khoản thường. Parent luôn = người tạo.
+                // Đại lý: chỉ tạo được tài khoản thường thuộc mình.
                 if (currentUser.IsAdmin)
-                {
-                    userManagementModel.Parent = userManagementModel.IsQuanLy ? 0 : currentUser.Id;
-                    userManagementModel.IsAdmin = true;
-                }
-                else
                 {
                     userManagementModel.Parent = currentUser.Id;
                     userManagementModel.IsAdmin = false;
+                    userManagementModel.IsDaiLy = userManagementModel.IsQuanLy;
+                }
+                else if (currentUser.IsDaiLy)
+                {
+                    userManagementModel.Parent = currentUser.Id;
+                    userManagementModel.IsAdmin = false;
+                    userManagementModel.IsDaiLy = false;
+                }
+                else
+                {
+                    return Json(Server_Error("Không có quyền tạo tài khoản."));
                 }
                 var dataBase = _provider.PostAsync<Object>(ApiUri.POST_AdminAdd, userManagementModel);
-                if (dataBase == null || dataBase.Result == null || !dataBase.Result.IsSuccessful)
+                if (dataBase == null || dataBase.Result == null)
                 {
-                    return Json(Server_Error("Đã có lỗi xảy ra!"));
+                    return Json(Server_Error("Không gọi được API tạo tài khoản."));
                 }
-                return Json(Success_Request(dataBase.Result.IsSuccessful));
+                if (!dataBase.Result.IsSuccessful)
+                {
+                    var apiMsg = string.IsNullOrWhiteSpace(dataBase.Result.Message)
+                        ? "Đã có lỗi xảy ra!"
+                        : dataBase.Result.Message;
+                    return Json(Server_Error(apiMsg));
+                }
+                return Json(Success_Request(new
+                {
+                    isDaiLy = userManagementModel.IsDaiLy,
+                    redirectTo = userManagementModel.IsDaiLy
+                        ? "/Administrator/AgentListing"
+                        : "/Administrator/UserListing"
+                }));
             }
             catch (Exception ex)
             {
-                return Json(Server_Error("Đã có lỗi hệ thông!"));
+                return Json(Server_Error("Đã có lỗi hệ thống: " + ex.Message));
             }
         }
 

@@ -262,16 +262,17 @@
                 url: "@Url.Action("ExecuteAddUser", "Administrator")",
                 success: function (data) {
                     if (data.success && data.data) {
+                        var go = (data.data.redirectTo) ? data.data.redirectTo : "/Administrator/UserListing";
                         awesomeAlert({
                             header: true,
                             type: 'success',
                             title: 'Thành công!',
-                            message: 'Thành công.',
+                            message: data.data.isDaiLy ? 'Đã tạo đại lý.' : 'Thành công.',
                             //bgColor: '#2dd284',
                             img: '/assets/images/icon/success.svg',
                             buttonOK: 'Xong!',
                             closeStyle: 'circle'
-                        }).then(res => window.location = "/Administrator/UserListing")
+                        }).then(res => window.location = go)
                     }
                     else {
                         if (data.redirectTo) {

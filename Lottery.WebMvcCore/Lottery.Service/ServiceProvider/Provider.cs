@@ -54,6 +54,7 @@ namespace Lottery.Service.ServiceProvider
         }
 
         private readonly JsonSerializerSettings _serializerSettings;
+        private readonly JsonSerializerSettings _requestBodySettings;
         private readonly string ApiEndPoint;
 
         public Provider()
@@ -65,6 +66,14 @@ namespace Lottery.Service.ServiceProvider
                 NullValueHandling = NullValueHandling.Ignore
             };
             _serializerSettings.Converters.Add(new StringEnumConverter());
+            // Body POST/PUT: không Ignore null — tránh thiếu field khi API bind
+            _requestBodySettings = new JsonSerializerSettings
+            {
+                ContractResolver = new CamelCasePropertyNamesContractResolver(),
+                DateTimeZoneHandling = DateTimeZoneHandling.Local,
+                NullValueHandling = NullValueHandling.Include
+            };
+            _requestBodySettings.Converters.Add(new StringEnumConverter());
             ApiEndPoint = AppConfigs.GetApiEndPoint();
         }
         public Task<ResponseBase<TResult>> GetAsync<TResult>(string uri, string token = "")
@@ -94,7 +103,9 @@ namespace Lottery.Service.ServiceProvider
             try
             {
                 Uri urlapi = new Uri(uri);
-                var modelString = JsonConvert.SerializeObject(fromBody);
+                // Cast object: SerializeObject(dynamic) đôi khi ra body rỗng/sai
+                object body = fromBody;
+                var modelString = JsonConvert.SerializeObject(body, _requestBodySettings);
                 using (var content = new StringContent(modelString, Encoding.UTF8, "application/json"))
                 using (var request = new HttpRequestMessage(HttpMethod.Post, urlapi) { Content = content })
                 {
@@ -102,6 +113,24 @@ namespace Lottery.Service.ServiceProvider
                         request.Headers.TryAddWithoutValidation("Authorization", $"Bearer {token}");
                     var response = SharedHttpClient.SendAsync(request).GetAwaiter().GetResult();
                     var jsonResult = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        FileHelper.GeneratorFileByDay(
+                            $"POST {uri} => {(int)response.StatusCode}. Body: {jsonResult}. Request: {modelString}",
+                            MethodBase.GetCurrentMethod().Name);
+                        var failed = JsonConvert.DeserializeObject<ResponseBase<TResult>>(jsonResult, _serializerSettings);
+                        if (failed == null || failed.Code == 0)
+                        {
+                            failed = new ResponseBase<TResult>
+                            {
+                                Code = (int)response.StatusCode,
+                                Message = string.IsNullOrWhiteSpace(jsonResult)
+                                    ? $"API lỗi HTTP {(int)response.StatusCode}"
+                                    : jsonResult
+                            };
+                        }
+                        return Task.FromResult(failed);
+                    }
                     return Task.FromResult(JsonConvert.DeserializeObject<ResponseBase<TResult>>(jsonResult, _serializerSettings));
                 }
             }
@@ -118,7 +147,8 @@ namespace Lottery.Service.ServiceProvider
             try
             {
                 Uri urlapi = new Uri(uri);
-                var modelString = JsonConvert.SerializeObject(fromBody);
+                object body = fromBody;
+                var modelString = JsonConvert.SerializeObject(body, _requestBodySettings);
                 using (var content = new StringContent(modelString, Encoding.UTF8, "application/json"))
                 using (var request = new HttpRequestMessage(HttpMethod.Put, urlapi) { Content = content })
                 {

@@ -12,6 +12,7 @@
         public bool IsQuanLy { get; set; }
         public int Parent { get; set; }
         public bool IsAdmin { get; set; }
+        public bool IsDaiLy { get; set; }
     }
     public class ExtendExpireDateModel
     {
