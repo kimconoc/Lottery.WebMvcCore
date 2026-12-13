@@ -80,11 +80,12 @@
                                     </span>
                                 }  
                             </div>
-                            <i id="@item.Id" data-parent="@item.Parent" onclick="deleteUser(this)" class="icon-danger-delete fa fa-trash" aria-hidden="true"></i>
-                            <i id="@item.Id" onclick="refreshImeiUser(this)" class="icon-danger-refresh fa fa-refresh" aria-hidden="true"></i>
-                            <i onclick="window.location.href='/Administrator/ExtendExpireDate?userId=@item.Id&name=@item.Name&account=@item.Account&expireDate=@item.ExpireDate&parent=@item.Parent';" class="icon-danger-expireDate fa fa-clock-o" aria-hidden="true"></i>
-                            <i onclick="window.location.href='/Administrator/ChangePassword?userId=@item.Id&name=@item.Name&account=@item.Account';" class="icon-danger-password fa fa-key" aria-hidden="true"></i>
-                            <i onclick="window.location.href='/Administrator/UpdateUser?userId=@item.Id&name=@item.Name&account=@item.Account&note=@item.Note';" class="icon-danger-updateUser fa fa-pencil-square-o" aria-hidden="true"></i>
+                            <i id="@item.Id" data-parent="@item.Parent" onclick="deleteUser(this)" class="icon-danger-delete fa fa-trash" aria-hidden="true" title="Xóa"></i>
+                            <i id="@item.Id" onclick="refreshImeiUser(this)" class="icon-danger-refresh fa fa-refresh" aria-hidden="true" title="Làm mới Imei"></i>
+                            <i onclick="window.location.href='/Administrator/ExtendExpireDate?userId=@item.Id&name=@item.Name&account=@item.Account&expireDate=@item.ExpireDate&parent=@item.Parent';" class="icon-danger-expireDate fa fa-clock-o" aria-hidden="true" title="Gia hạn"></i>
+                            <i onclick="window.location.href='/Administrator/ChangePassword?userId=@item.Id&name=@item.Name&account=@item.Account';" class="icon-danger-password fa fa-key" aria-hidden="true" title="Đổi mật khẩu"></i>
+                            <i onclick="window.location.href='/Administrator/UpdateUser?userId=@item.Id&name=@item.Name&account=@item.Account&note=@item.Note';" class="icon-danger-updateUser fa fa-pencil-square-o" aria-hidden="true" title="Sửa ghi chú"></i>
+                            <i onclick="window.location.href='/Administrator/UserActivity?userId=@item.Id&name=@Uri.EscapeDataString(item.Name ?? "")&account=@Uri.EscapeDataString(item.Account ?? "")&days=7';" class="icon-danger-activity fa fa-line-chart" aria-hidden="true" title="Theo dõi hoạt động"></i>
                             <div style="margin-bottom:20px;" class="border-bottom-row"></div>
                         </div>
                         <div style="background-color:@colorStatus;" class="status-dot"></div>

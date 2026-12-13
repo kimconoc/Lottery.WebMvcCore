@@ -1,0 +1,177 @@
+@using Lottery.DoMain.Constant;
+@using Lottery.DoMain.Models;
+@using Newtonsoft.Json;
+@model UserActivityModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var days = Model?.Days > 0 ? Model.Days : 7;
+    var items = Model?.Items ?? new List<UserActivityDayItem>();
+    var total = Model?.Total ?? items.Sum(x => x.Count);
+}
+
+<!DOCTYPE html>
+<html lang="vi" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link href="~/css/userListing.css?v=@Default.VersionApp" rel="stylesheet" />
+    <style>
+        .activity-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 0 12px 14px 12px;
+        }
+        .activity-user-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+        .activity-user-meta strong {
+            font-size: 16px;
+        }
+        .activity-user-meta span {
+            font-size: 13px;
+            color: #666;
+        }
+        .activity-filter {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .activity-filter label {
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        .activity-filter select {
+            height: 34px;
+            min-width: 110px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            padding: 0 8px;
+            font-size: 14px;
+            background: #fff;
+        }
+        .activity-summary {
+            margin: 0 12px 12px 12px;
+            padding: 10px 12px;
+            background: #f7f7f7;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .activity-summary b {
+            color: #e3165b;
+        }
+        .activity-table {
+            width: calc(100% - 24px);
+            margin: 0 12px 24px 12px;
+            border-collapse: collapse;
+            background: #fff;
+        }
+        .activity-table th,
+        .activity-table td {
+            border-bottom: 1px solid #eee;
+            padding: 10px 8px;
+            text-align: left;
+            font-size: 14px;
+        }
+        .activity-table th {
+            background: #fafafa;
+            color: #444;
+            font-weight: 600;
+        }
+        .activity-table td.activity-count {
+            text-align: right;
+            font-weight: 600;
+            color: #222;
+        }
+        .activity-table tr.activity-zero td.activity-count {
+            color: #999;
+            font-weight: 400;
+        }
+    </style>
+</head>
+<body>
+    <header class="header-page agent-page-top-header">
+        <div class="agent-page-header-bar">
+            <div onclick="window.location.href='/Administrator/UserListing'" class="agent-page-back title-page-text" role="link" tabindex="0">
+                <i class="fa fa-chevron-left" aria-hidden="true"></i>
+                <span>Quản Lý Tài Khoản</span>
+            </div>
+            <div class="agent-page-header-title">Theo dõi hoạt động</div>
+            <div class="agent-page-header-spacer" aria-hidden="true"></div>
+        </div>
+    </header>
+
+    <div class="container-userListing">
+        <div class="activity-toolbar">
+            <div class="activity-user-meta">
+                <strong>@(string.IsNullOrWhiteSpace(Model?.Name) ? ("User #" + (Model?.UserId ?? 0)) : Model.Name)</strong>
+                <span>Tài khoản: @(Model?.Account ?? "-")</span>
+            </div>
+            <div class="activity-filter">
+                <label for="ddlDays">Khoảng:</label>
+                <select id="ddlDays" aria-label="Số ngày thống kê">
+                    @if (days == 3) { <option value="3" selected>3 ngày</option> } else { <option value="3">3 ngày</option> }
+                    @if (days == 7) { <option value="7" selected>7 ngày</option> } else { <option value="7">7 ngày</option> }
+                    @if (days == 15) { <option value="15" selected>15 ngày</option> } else { <option value="15">15 ngày</option> }
+                    @if (days == 30) { <option value="30" selected>30 ngày</option> } else { <option value="30">30 ngày</option> }
+                </select>
+            </div>
+        </div>
+
+        <div class="activity-summary">
+            Tổng số tin (@days ngày gần nhất): <b>@total</b>
+        </div>
+
+        @if (items.Count == 0)
+        {
+            <div class="box-no-data-found">
+                <img src="~/lottery/empty-order/empty-order.png" alt="">
+                <span>Không có dữ liệu</span>
+            </div>
+        }
+        else
+        {
+            <table class="activity-table">
+                <thead>
+                    <tr>
+                        <th>Ngày</th>
+                        <th style="text-align:right;">Số tin</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in items)
+                    {
+                        <tr class="@(row.Count == 0 ? "activity-zero" : null)">
+                            <td>@row.Date.ToString("dd/MM/yyyy")</td>
+                            <td class="activity-count">@row.Count</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <script>
+        (function () {
+            var userId = @(Model?.UserId ?? 0);
+            var name = @Html.Raw(JsonConvert.SerializeObject(Model?.Name ?? ""));
+            var account = @Html.Raw(JsonConvert.SerializeObject(Model?.Account ?? ""));
+            var ddl = document.getElementById('ddlDays');
+            if (!ddl) return;
+            ddl.addEventListener('change', function () {
+                var d = ddl.value || '7';
+                var url = '/Administrator/UserActivity?userId=' + userId
+                    + '&name=' + encodeURIComponent(name || '')
+                    + '&account=' + encodeURIComponent(account || '')
+                    + '&days=' + d;
+                window.location.href = url;
+            });
+        })();
+    </script>
+</body>
+</html>

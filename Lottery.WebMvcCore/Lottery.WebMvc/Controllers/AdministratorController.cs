@@ -104,6 +104,46 @@ namespace Lottery.WebMvc.Controllers
             return View(logs);
         }
 
+        /// <summary>Theo dõi hoạt động: số tin Details theo ngày của user.</summary>
+        public IActionResult UserActivity(int userId, string? name = null, string? account = null, int days = 7)
+        {
+            var current = _memCached.GetCurrentUser();
+            if (current == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+            if (!(current.IsAdmin || current.IsDaiLy))
+            {
+                return RedirectToAction("Menu", "Main");
+            }
+            if (days != 3 && days != 7 && days != 15 && days != 30)
+            {
+                days = 7;
+            }
+
+            var model = new UserActivityModel
+            {
+                UserId = userId,
+                Name = name ?? string.Empty,
+                Account = account ?? string.Empty,
+                Days = days
+            };
+
+            var dataBase = _provider.GetAsync<UserActivityModel>(string.Format(ApiUri.GET_AdminUserActivity, userId, days));
+            if (dataBase?.Result?.Data != null)
+            {
+                model = dataBase.Result.Data;
+                model.Days = days;
+                if (string.IsNullOrWhiteSpace(model.Name) && !string.IsNullOrWhiteSpace(name))
+                    model.Name = name;
+                if (string.IsNullOrWhiteSpace(model.Account) && !string.IsNullOrWhiteSpace(account))
+                    model.Account = account;
+            }
+
+            ViewBag.LayoutCenterTitle = "Theo dõi hoạt động";
+            return View(model);
+        }
+
         /// <summary>Danh sách tài khoản con do đại lý quản lý — giống UserListing nhưng owner = đại lý.</summary>
         public IActionResult AgentManagedUsers(int ownerUserId)
         {

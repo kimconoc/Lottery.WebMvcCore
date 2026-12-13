@@ -38,6 +38,7 @@ namespace Lottery.WebMvc.Controllers
             "/Administrator/AgentListing",
             "/Administrator/AgentUserLogs",
             "/Administrator/AgentManagedUsers",
+            "/Administrator/UserActivity",
             "/Administrator/AddUser",
             "/Administrator/ExtendExpireDate",
             "/Administrator/ChangePassword",
